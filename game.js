@@ -59,6 +59,8 @@ let wasColliding = false;
 let animationId;
 let score = 0;
 let currentLevel = 1;
+let highestUnlockedLevel =
+    Number(localStorage.getItem("highestUnlockedLevel")) || 1;
 let energy = 100;
 let collectedPackets = 0;
 let lastEnergyUpdate = 0;
@@ -117,8 +119,20 @@ resumeButton.addEventListener("click", () => {
 });
 restartButton.addEventListener("click", startGame);
 nextLevelButton.addEventListener("click", () => {
-    currentLevel++;
-    startGame();
+    if (currentLevel < 5) {
+        highestUnlockedLevel = Math.max(
+            highestUnlockedLevel,
+            currentLevel + 1
+        );
+
+        localStorage.setItem(
+            "highestUnlockedLevel",
+            highestUnlockedLevel
+        );
+
+        currentLevel++;
+        startGame();
+    }
 });
 
 
@@ -457,14 +471,27 @@ function checkWin() {
 function endGame(message) {
     clearInterval(timerInterval);
     finalScoreDisplay.textContent = score;
+    if (message === "MISSION COMPLETE!") {
+    highestUnlockedLevel = Math.max(
+        highestUnlockedLevel,
+        currentLevel
+    );
+
+    localStorage.setItem(
+        "highestUnlockedLevel",
+        highestUnlockedLevel
+    );
+}
 finalPacketsDisplay.textContent = collectedPackets;
     gameStarted = false;
     cancelAnimationFrame(animationId);
 
     setTimeout(() => {
         gameOverMessage.textContent = message;
-        nextLevelButton.style.display =
-    message === "MISSION COMPLETE!" ? "block" : "none";
+       nextLevelButton.style.display =
+    message === "MISSION COMPLETE!" && currentLevel < 5
+        ? "block"
+        : "none";
         gameOverScreen.style.display = "flex";
         canvas.style.display = "none";
         hud.style.display = "none";
