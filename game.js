@@ -418,14 +418,24 @@ function drawServer() {
 }
 
 function drawPackets() {
+    const packetColors = [
+        "#ffd700",
+        "#00eaff",
+        "#00ff96",
+        "#ff6464",
+        "#c084fc"
+    ];
+
+    const packetColor = packetColors[currentLevel - 1] || "#ffd700";
+
     packets.forEach(packet => {
         if (packet.collected) return;
 
         ctx.save();
 
-        ctx.shadowColor = "#ffd700";
+        ctx.shadowColor = packetColor;
         ctx.shadowBlur = 20;
-        ctx.fillStyle = "#ffd700";
+        ctx.fillStyle = packetColor;
 
         ctx.fillRect(packet.x, packet.y, 18, 18);
 
