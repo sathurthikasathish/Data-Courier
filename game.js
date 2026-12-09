@@ -403,11 +403,21 @@ function drawPlayer() {
 }
 
 function drawServer() {
+    const serverColors = [
+        "#00ff99",
+        "#00eaff",
+        "#ffd700",
+        "#ff6464",
+        "#c084fc"
+    ];
+
+    const serverColor = serverColors[currentLevel - 1] || "#00ff99";
+
     ctx.save();
 
-    ctx.shadowColor = "#00ff99";
+    ctx.shadowColor = serverColor;
     ctx.shadowBlur = 25;
-    ctx.fillStyle = "#00ff99";
+    ctx.fillStyle = serverColor;
     ctx.fillRect(server.x, server.y, server.size, server.size);
 
     ctx.restore();
@@ -416,7 +426,6 @@ function drawServer() {
     ctx.font = "bold 12px Arial";
     ctx.fillText("DATA", server.x + 3, server.y + 23);
 }
-
 function drawPackets() {
     const packetColors = [
         "#ffd700",
