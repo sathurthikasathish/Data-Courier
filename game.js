@@ -100,13 +100,55 @@ const server = {
     size: 38
 };
 
-const walls = [
+ let walls = [
     { x: 150, y: 0, width: 50, height: 200 },
     { x: 300, y: 150, width: 50, height: 250 },
     { x: 450, y: 0, width: 50, height: 200 },
     { x: 600, y: 150, width: 50, height: 250 },
     { x: 700, y: 350, width: 100, height: 50 },
     { x: 100, y: 350, width: 100, height: 50 }
+];
+
+const levelWallLayouts = [
+    // LEVEL 1 - Easy
+    [
+        { x: 180, y: 0, width: 40, height: 170 },
+        { x: 420, y: 180, width: 40, height: 220 },
+        { x: 620, y: 0, width: 40, height: 240 }
+    ],
+
+    // LEVEL 2 - More obstacles
+    [
+        { x: 150, y: 150, width: 40, height: 350 },
+        { x: 330, y: 0, width: 40, height: 260 },
+        { x: 510, y: 180, width: 40, height: 370 },
+        { x: 740, y: 0, width: 40, height: 300 }
+    ],
+
+    // LEVEL 3 - Zigzag route
+    [
+        { x: 160, y: 0, width: 40, height: 300 },
+        { x: 330, y: 220, width: 40, height: 330 },
+        { x: 500, y: 0, width: 40, height: 260 },
+        { x: 670, y: 230, width: 40, height: 320 }
+    ],
+
+    // LEVEL 4 - Difficult route
+    [
+        { x: 140, y: 180, width: 40, height: 370 },
+        { x: 300, y: 0, width: 40, height: 330 },
+        { x: 460, y: 200, width: 40, height: 350 },
+        { x: 620, y: 0, width: 40, height: 330 }
+    ],
+
+    // LEVEL 5 - Final challenge
+    [
+        { x: 130, y: 0, width: 40, height: 250 },
+        { x: 260, y: 300, width: 40, height: 250 },
+        { x: 390, y: 0, width: 40, height: 300 },
+        { x: 520, y: 280, width: 40, height: 270 },
+        { x: 650, y: 0, width: 40, height: 250 }
+    ]
 ];
 
 const packets = [
@@ -257,6 +299,7 @@ function startGame() {
     }, 1000);
 }
 function beginMission() {
+    walls = levelWallLayouts[currentLevel - 1];
     gameStarted = true;
     missionStartTime = Date.now();
     clearInterval(timerInterval);
@@ -426,6 +469,7 @@ function drawServer() {
     ctx.font = "bold 12px Arial";
     ctx.fillText("DATA", server.x + 3, server.y + 23);
 }
+
 function drawPackets() {
     const packetColors = [
         "#ffd700",
