@@ -4,6 +4,11 @@ const ctx = canvas.getContext("2d");
 
 const menuScreen = document.getElementById("menu-screen");
 const startButton = document.getElementById("start-btn");
+const levelSelect = document.getElementById("level-select");
+console.log("Level dropdown:", levelSelect);
+
+
+
 const hud = document.querySelector(".game-hud");
 
 const scoreDisplay = document.getElementById("score");
@@ -59,8 +64,18 @@ let wasColliding = false;
 let animationId;
 let score = 0;
 let currentLevel = 1;
-let highestUnlockedLevel =
-    Number(localStorage.getItem("highestUnlockedLevel")) || 1;
+let highestUnlockedLevel = Math.max(
+    1,
+    Number(localStorage.getItem("highestUnlockedLevel")) || 1
+);
+function updateLevelOptions() {
+    Array.from(levelSelect.options).forEach(option => {
+        option.disabled = Number(option.value) > highestUnlockedLevel;
+    });
+}
+
+updateLevelOptions();
+
 let energy = 100;
 let collectedPackets = 0;
 let lastEnergyUpdate = 0;
@@ -113,7 +128,10 @@ document.addEventListener("keydown", (e) => {
 });
 
 
-startButton.addEventListener("click", startGame);
+startButton.addEventListener("click", () => {
+    currentLevel = Number(levelSelect.value);
+    startGame();
+});
 resumeButton.addEventListener("click", () => {
     if (isPaused) togglePause();
 });
@@ -129,6 +147,7 @@ nextLevelButton.addEventListener("click", () => {
             "highestUnlockedLevel",
             highestUnlockedLevel
         );
+        updateLevelOptions();
 
         currentLevel++;
         startGame();

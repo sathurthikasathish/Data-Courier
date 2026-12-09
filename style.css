@@ -256,3 +256,19 @@ footer {
     line-height: 1.8;
     box-shadow: 0 0 12px #00eaff;
 }
+#level-select {
+    background: #10243a;
+    color: #00eaff;
+    border: 2px solid #00eaff;
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 10px #00eaff;
+}
+
+#menu-screen label {
+    color: #ffe66d;
+    font-weight: bold;
+}
