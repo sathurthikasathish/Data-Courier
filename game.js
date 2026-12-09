@@ -21,6 +21,8 @@ const resumeButton = document.getElementById("resume-btn");
 const gameOverScreen = document.getElementById("game-over-screen");
 const restartButton = document.getElementById("restart-btn");
 const gameOverMessage = document.getElementById("game-over-message");
+const finalScoreDisplay = document.getElementById("final-score");
+const finalPacketsDisplay = document.getElementById("final-packets");
 const timerDisplay = document.getElementById("timer");
 const highScoreDisplay = document.getElementById("high-score");
 const collectSound = new Audio(
@@ -445,6 +447,8 @@ function checkWin() {
 }
 function endGame(message) {
     clearInterval(timerInterval);
+    finalScoreDisplay.textContent = score;
+finalPacketsDisplay.textContent = collectedPackets;
     gameStarted = false;
     cancelAnimationFrame(animationId);
 
