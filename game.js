@@ -4,6 +4,9 @@ const ctx = canvas.getContext("2d");
 
 const menuScreen = document.getElementById("menu-screen");
 const startButton = document.getElementById("start-btn");
+const instructionsButton = document.getElementById("instructions-btn");
+const instructionsScreen = document.getElementById("instructions-screen");
+const backButton = document.getElementById("back-btn");
 const levelSelect = document.getElementById("level-select");
 console.log("Level dropdown:", levelSelect);
 
@@ -131,6 +134,15 @@ document.addEventListener("keydown", (e) => {
 startButton.addEventListener("click", () => {
     currentLevel = Number(levelSelect.value);
     startGame();
+});
+instructionsButton.addEventListener("click", () => {
+    menuScreen.style.display = "none";
+    instructionsScreen.style.display = "flex";
+});
+
+backButton.addEventListener("click", () => {
+    instructionsScreen.style.display = "none";
+    menuScreen.style.display = "flex";
 });
 resumeButton.addEventListener("click", () => {
     if (isPaused) togglePause();
