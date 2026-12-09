@@ -47,6 +47,7 @@ highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
 let missionStartTime = 0;
 let timerInterval = null;
 let particles = [];
+let trailParticles = [];
 let flashUntil = 0;
 let wasColliding = false;
 let animationId;
@@ -150,6 +151,24 @@ function drawParticles() {
 
     ctx.globalAlpha = 1;
 }
+function drawTrail() {
+    trailParticles.forEach((particle, index) => {
+        ctx.fillStyle = "#00eaff";
+        ctx.globalAlpha = particle.life / 15;
+
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        particle.life--;
+
+        if (particle.life <= 0) {
+            trailParticles.splice(index, 1);
+        }
+    });
+
+    ctx.globalAlpha = 1;
+}
 function startGame() {
     gameStarted = true;
     missionStartTime = Date.now();
@@ -179,6 +198,7 @@ function startGame() {
 
     cancelAnimationFrame(animationId);
     drawGame();
+    drawTrail();
 }
 
 function updateHUD() {
@@ -347,6 +367,13 @@ function movePlayer() {
     } else {
         wasColliding = false;
     }
+    if (nextX !== player.x || nextY !== player.y) {
+    trailParticles.push({
+        x: player.x + player.size / 2,
+        y: player.y + player.size / 2,
+        life: 15
+    });
+}
 }
 
 function collectPackets() {
