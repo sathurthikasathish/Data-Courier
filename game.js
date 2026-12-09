@@ -7,6 +7,7 @@ const startButton = document.getElementById("start-btn");
 const hud = document.querySelector(".game-hud");
 
 const scoreDisplay = document.getElementById("score");
+const levelDisplay = document.getElementById("level");
 const energyDisplay = document.getElementById("energy");
 const energyFill = document.getElementById("energy-fill");
 const packetDisplay = document.getElementById("packets");
@@ -20,6 +21,7 @@ const pauseScreen = document.getElementById("pause-screen");
 const resumeButton = document.getElementById("resume-btn");
 const gameOverScreen = document.getElementById("game-over-screen");
 const restartButton = document.getElementById("restart-btn");
+const nextLevelButton = document.getElementById("next-level-btn");
 const gameOverMessage = document.getElementById("game-over-message");
 const finalScoreDisplay = document.getElementById("final-score");
 const finalPacketsDisplay = document.getElementById("final-packets");
@@ -56,6 +58,7 @@ let flashUntil = 0;
 let wasColliding = false;
 let animationId;
 let score = 0;
+let currentLevel = 1;
 let energy = 100;
 let collectedPackets = 0;
 let lastEnergyUpdate = 0;
@@ -113,6 +116,11 @@ resumeButton.addEventListener("click", () => {
     if (isPaused) togglePause();
 });
 restartButton.addEventListener("click", startGame);
+nextLevelButton.addEventListener("click", () => {
+    currentLevel++;
+    startGame();
+});
+
 
 function updateTimer() {
     const elapsed = Math.floor((Date.now() - missionStartTime) / 1000);
@@ -207,6 +215,7 @@ function startGame() {
 
 function updateHUD() {
     scoreDisplay.textContent = score;
+    levelDisplay.textContent = String(currentLevel).padStart(2, "0");
 
     if (score > highScore) {
          highScore = score;
@@ -454,6 +463,8 @@ finalPacketsDisplay.textContent = collectedPackets;
 
     setTimeout(() => {
         gameOverMessage.textContent = message;
+        nextLevelButton.style.display =
+    message === "MISSION COMPLETE!" ? "block" : "none";
         gameOverScreen.style.display = "flex";
         canvas.style.display = "none";
         hud.style.display = "none";
