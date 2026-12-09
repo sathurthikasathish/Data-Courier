@@ -25,6 +25,18 @@ const collectSound = new Audio(
     "https://actions.google.com/sounds/v1/cartoon/pop.ogg"
 );
 collectSound.volume = 0.4;
+const soundButton = document.getElementById("sound-btn");
+let soundEnabled = true;
+
+soundButton.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+
+    collectSound.muted = !soundEnabled;
+
+    soundButton.textContent = soundEnabled
+        ? "SOUND: ON"
+        : "SOUND: OFF";
+});
 let highScore = Number(localStorage.getItem("dataCourierHighScore")) || 0;
 highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
 let missionStartTime = 0;
@@ -299,7 +311,7 @@ function collectPackets() {
 
             collectSound.currentTime = 0;
             collectSound.play();
-            
+
             score += 100;
             updateHUD();
         }

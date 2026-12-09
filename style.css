@@ -187,3 +187,19 @@ footer {
     font-weight: bold;
     text-shadow: 0 0 10px #ffe66d;
 }
+#sound-btn {
+    background: #142d46;
+    color: #00eaff;
+    border: 2px solid #00eaff;
+    padding: 10px 20px;
+    margin-top: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 10px #00eaff;
+}
+
+#sound-btn:hover {
+    background: #00eaff;
+    color: #08111f;
+}
