@@ -8,6 +8,7 @@ const hud = document.querySelector(".game-hud");
 
 const scoreDisplay = document.getElementById("score");
 const energyDisplay = document.getElementById("energy");
+const energyFill = document.getElementById("energy-fill");
 const packetDisplay = document.getElementById("packets");
 
 const TILE = 50;
@@ -211,6 +212,14 @@ function updateHUD() {
     highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
 
     energyDisplay.textContent = Math.ceil(energy);
+    energyFill.style.width = energy + "%";
+    if (energy <= 25) {
+    energyFill.style.background = "#ff4444";
+} else if (energy <= 50) {
+    energyFill.style.background = "#ffe66d";
+} else {
+    energyFill.style.background = "#00eaff";
+}
     packetDisplay.textContent = collectedPackets;
 }
 
