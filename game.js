@@ -1,5 +1,7 @@
 
 const canvas = document.getElementById("gameCanvas");
+const countdownScreen = document.getElementById("countdown-screen");
+const countdownNumber = document.getElementById("countdown-number");
 const ctx = canvas.getContext("2d");
 
 const menuScreen = document.getElementById("menu-screen");
@@ -24,6 +26,7 @@ const packetFill = document.getElementById("packet-fill");
 const TILE = 50;
 
 let gameStarted = false;
+let countdownInterval = null;
 let isPaused = false;
 const pauseScreen = document.getElementById("pause-screen");
 const resumeButton = document.getElementById("resume-btn");
@@ -227,6 +230,32 @@ function drawTrail() {
     ctx.globalAlpha = 1;
 }
 function startGame() {
+    clearInterval(countdownInterval);
+
+    let count = 3;
+
+    menuScreen.style.display = "none";
+    gameOverScreen.style.display = "none";
+    pauseScreen.style.display = "none";
+    canvas.style.display = "none";
+    hud.style.display = "none";
+
+    countdownScreen.style.display = "flex";
+    countdownNumber.textContent = count;
+
+    countdownInterval = setInterval(() => {
+        count--;
+
+        if (count > 0) {
+            countdownNumber.textContent = count;
+        } else {
+            clearInterval(countdownInterval);
+            countdownScreen.style.display = "none";
+            beginMission();
+        }
+    }, 1000);
+}
+function beginMission() {
     gameStarted = true;
     missionStartTime = Date.now();
     clearInterval(timerInterval);
