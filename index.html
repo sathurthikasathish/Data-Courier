@@ -24,7 +24,20 @@
                 <button id="start-btn">START MISSION</button>
             </section>
 
-            <canvas id="gameCanvas" width="900" height="550"></canvas>
+            <div class="game-hud">
+    <div>LEVEL: <span id="level">01</span></div>
+    <div>SCORE: <span id="score">0</span></div>
+    <div>ENERGY: <span id="energy">100</span>%</div>
+    <div>DATA: <span id="packets">0</span>/3</div>
+</div>
+
+<canvas id="gameCanvas" width="900" height="550"></canvas>
+
+<div id="pause-screen">
+    <h2>MISSION PAUSED</h2>
+    <p>Your data transfer is on hold.</p>
+    <button id="resume-btn">RESUME MISSION</button>
+</div>
 
         </main>
 

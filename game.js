@@ -1,0 +1,344 @@
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const menuScreen = document.getElementById("menu-screen");
+const startButton = document.getElementById("start-btn");
+const hud = document.querySelector(".game-hud");
+
+const scoreDisplay = document.getElementById("score");
+const energyDisplay = document.getElementById("energy");
+const packetDisplay = document.getElementById("packets");
+
+const TILE = 50;
+
+let gameStarted = false;
+let isPaused = false;
+const pauseScreen = document.getElementById("pause-screen");
+const resumeButton = document.getElementById("resume-btn");
+let animationId;
+let score = 0;
+let energy = 100;
+let collectedPackets = 0;
+let lastEnergyUpdate = 0;
+
+const player = {
+    x: 75,
+    y: 75,
+    size: 28,
+    speed: 5
+};
+
+const server = {
+    x: 825,
+    y: 475,
+    size: 38
+};
+
+const walls = [
+    { x: 150, y: 0, width: 50, height: 200 },
+    { x: 300, y: 150, width: 50, height: 250 },
+    { x: 450, y: 0, width: 50, height: 200 },
+    { x: 600, y: 150, width: 50, height: 250 },
+    { x: 700, y: 350, width: 100, height: 50 },
+    { x: 100, y: 350, width: 100, height: 50 }
+];
+
+const packets = [
+    { x: 250, y: 75, collected: false },
+    { x: 400, y: 475, collected: false },
+    { x: 700, y: 75, collected: false }
+];
+
+const keys = {};
+
+document.addEventListener("keydown", (e) => {
+    keys[e.key.toLowerCase()] = true;
+
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+    }
+});
+
+document.addEventListener("keyup", (e) => {
+    keys[e.key.toLowerCase()] = false;
+});
+document.addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() === "p" && gameStarted) {
+        togglePause();
+    }
+});
+
+
+startButton.addEventListener("click", startGame);
+resumeButton.addEventListener("click", () => {
+    if (isPaused) togglePause();
+});
+
+function startGame() {
+    gameStarted = true;
+    isPaused = false;
+pauseScreen.style.display = "none";
+
+    menuScreen.style.display = "none";
+    canvas.style.display = "block";
+    hud.style.display = "flex";
+
+    player.x = 75;
+    player.y = 75;
+
+    score = 0;
+    energy = 100;
+    collectedPackets = 0;
+    lastEnergyUpdate = performance.now();
+
+    packets.forEach(packet => packet.collected = false);
+
+    updateHUD();
+
+    cancelAnimationFrame(animationId);
+    drawGame();
+}
+
+function updateHUD() {
+    scoreDisplay.textContent = score;
+    energyDisplay.textContent = Math.ceil(energy);
+    packetDisplay.textContent = collectedPackets;
+}
+
+function drawBackground() {
+    ctx.fillStyle = "#071321";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "rgba(0, 234, 255, 0.12)";
+    ctx.lineWidth = 1;
+
+    for (let x = 0; x <= canvas.width; x += TILE) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+    }
+
+    for (let y = 0; y <= canvas.height; y += TILE) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+    }
+}
+
+function drawNetwork() {
+    ctx.strokeStyle = "#087b9d";
+    ctx.lineWidth = 3;
+
+    for (let x = 25; x < canvas.width; x += TILE * 2) {
+        ctx.beginPath();
+        ctx.moveTo(x, 25);
+        ctx.lineTo(x, canvas.height - 25);
+        ctx.stroke();
+    }
+
+    for (let y = 25; y < canvas.height; y += TILE * 2) {
+        ctx.beginPath();
+        ctx.moveTo(25, y);
+        ctx.lineTo(canvas.width - 25, y);
+        ctx.stroke();
+    }
+}
+
+function drawWalls() {
+    walls.forEach(wall => {
+        ctx.fillStyle = "#172c43";
+        ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+
+        ctx.strokeStyle = "#ff3864";
+        ctx.lineWidth = 3;
+        ctx.shadowColor = "#ff3864";
+        ctx.shadowBlur = 12;
+        ctx.strokeRect(wall.x, wall.y, wall.width, wall.height);
+        ctx.shadowBlur = 0;
+    });
+}
+
+function drawPlayer() {
+    ctx.save();
+
+    ctx.shadowColor = "#00eaff";
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = "#00eaff";
+
+    ctx.beginPath();
+    ctx.arc(
+        player.x + player.size / 2,
+        player.y + player.size / 2,
+        player.size / 2,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawServer() {
+    ctx.save();
+
+    ctx.shadowColor = "#00ff99";
+    ctx.shadowBlur = 25;
+    ctx.fillStyle = "#00ff99";
+    ctx.fillRect(server.x, server.y, server.size, server.size);
+
+    ctx.restore();
+
+    ctx.fillStyle = "#071321";
+    ctx.font = "bold 12px Arial";
+    ctx.fillText("DATA", server.x + 3, server.y + 23);
+}
+
+function drawPackets() {
+    packets.forEach(packet => {
+        if (packet.collected) return;
+
+        ctx.save();
+
+        ctx.shadowColor = "#ffd700";
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = "#ffd700";
+
+        ctx.fillRect(packet.x, packet.y, 18, 18);
+
+        ctx.restore();
+    });
+}
+
+function checkCollision(x, y) {
+    if (
+        x < 0 ||
+        y < 0 ||
+        x + player.size > canvas.width ||
+        y + player.size > canvas.height
+    ) {
+        return true;
+    }
+
+    return walls.some(wall => (
+        x < wall.x + wall.width &&
+        x + player.size > wall.x &&
+        y < wall.y + wall.height &&
+        y + player.size > wall.y
+    ));
+}
+
+function movePlayer() {
+    let nextX = player.x;
+    let nextY = player.y;
+
+    if (keys["arrowleft"] || keys["a"]) nextX -= player.speed;
+    if (keys["arrowright"] || keys["d"]) nextX += player.speed;
+    if (keys["arrowup"] || keys["w"]) nextY -= player.speed;
+    if (keys["arrowdown"] || keys["s"]) nextY += player.speed;
+
+    if (!checkCollision(nextX, player.y)) {
+        player.x = nextX;
+    }
+
+    if (!checkCollision(player.x, nextY)) {
+        player.y = nextY;
+    }
+}
+
+function collectPackets() {
+    packets.forEach(packet => {
+        if (packet.collected) return;
+
+        const distance = Math.hypot(
+            player.x + player.size / 2 - (packet.x + 9),
+            player.y + player.size / 2 - (packet.y + 9)
+        );
+
+        if (distance < 28) {
+            packet.collected = true;
+            collectedPackets++;
+            score += 100;
+            updateHUD();
+        }
+    });
+}
+
+function updateEnergy() {
+    const now = performance.now();
+    const elapsed = (now - lastEnergyUpdate) / 1000;
+
+    energy = Math.max(0, energy - elapsed * 1.5);
+    lastEnergyUpdate = now;
+
+    updateHUD();
+
+    if (energy <= 0) {
+        endGame("ENERGY DEPLETED");
+    }
+}
+
+function checkWin() {
+    const playerX = player.x + player.size / 2;
+    const playerY = player.y + player.size / 2;
+
+    const serverX = server.x + server.size / 2;
+    const serverY = server.y + server.size / 2;
+
+    const distance = Math.hypot(
+        playerX - serverX,
+        playerY - serverY
+    );
+
+    if (distance < 40 && collectedPackets === 3) {
+        endGame("MISSION COMPLETE!");
+    }
+}
+
+function endGame(message) {
+    gameStarted = false;
+    cancelAnimationFrame(animationId);
+
+    setTimeout(() => {
+        alert(message);
+        menuScreen.style.display = "flex";
+        canvas.style.display = "none";
+        hud.style.display = "none";
+    }, 100);
+}
+
+function drawGame() {
+if (!gameStarted || isPaused) return;
+
+    drawBackground();
+    drawNetwork();
+    drawWalls();
+    drawServer();
+    drawPackets();
+
+    movePlayer();
+    drawPlayer();
+
+    collectPackets();
+    updateEnergy();
+    checkWin();
+
+    if (gameStarted) {
+        animationId = requestAnimationFrame(drawGame);
+    }
+}
+function togglePause() {
+    isPaused = !isPaused;
+    lastEnergyUpdate = performance.now();
+
+    if (isPaused) {
+        pauseScreen.style.display = "flex";
+        canvas.style.display = "none";
+    } else {
+        pauseScreen.style.display = "none";
+        canvas.style.display = "block";
+        drawGame();
+    }
+}
