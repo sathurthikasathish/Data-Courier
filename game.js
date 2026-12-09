@@ -46,6 +46,8 @@ highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
 let missionStartTime = 0;
 let timerInterval = null;
 let particles = [];
+let flashUntil = 0;
+let wasColliding = false;
 let animationId;
 let score = 0;
 let energy = 100;
@@ -251,7 +253,7 @@ function drawPlayer() {
 
     ctx.shadowColor = "#00eaff";
     ctx.shadowBlur = 20;
-    ctx.fillStyle = "#00eaff";
+    ctx.fillStyle = Date.now() < flashUntil ? "#ffffff" : "#00eaff";
 
     ctx.beginPath();
     ctx.arc(
@@ -324,12 +326,25 @@ function movePlayer() {
     if (keys["arrowup"] || keys["w"]) nextY -= player.speed;
     if (keys["arrowdown"] || keys["s"]) nextY += player.speed;
 
-    if (!checkCollision(nextX, player.y)) {
+    const hitX = checkCollision(nextX, player.y);
+
+    if (!hitX) {
         player.x = nextX;
     }
 
-    if (!checkCollision(player.x, nextY)) {
+    const hitY = checkCollision(player.x, nextY);
+
+    if (!hitY) {
         player.y = nextY;
+    }
+
+    if (hitX || hitY) {
+        if (!wasColliding) {
+            flashUntil = Date.now() + 180;
+        }
+        wasColliding = true;
+    } else {
+        wasColliding = false;
     }
 }
 
