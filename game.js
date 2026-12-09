@@ -16,6 +16,9 @@ let gameStarted = false;
 let isPaused = false;
 const pauseScreen = document.getElementById("pause-screen");
 const resumeButton = document.getElementById("resume-btn");
+const gameOverScreen = document.getElementById("game-over-screen");
+const restartButton = document.getElementById("restart-btn");
+const gameOverMessage = document.getElementById("game-over-message");
 let animationId;
 let score = 0;
 let energy = 100;
@@ -74,11 +77,13 @@ startButton.addEventListener("click", startGame);
 resumeButton.addEventListener("click", () => {
     if (isPaused) togglePause();
 });
+restartButton.addEventListener("click", startGame);
 
 function startGame() {
     gameStarted = true;
     isPaused = false;
 pauseScreen.style.display = "none";
+gameOverScreen.style.display = "none";
 
     menuScreen.style.display = "none";
     canvas.style.display = "block";
@@ -302,10 +307,12 @@ function endGame(message) {
     cancelAnimationFrame(animationId);
 
     setTimeout(() => {
-        alert(message);
-        menuScreen.style.display = "flex";
+        gameOverMessage.textContent = message;
+        gameOverScreen.style.display = "flex";
         canvas.style.display = "none";
         hud.style.display = "none";
+        menuScreen.style.display = "none";
+        pauseScreen.style.display = "none";
     }, 100);
 }
 
