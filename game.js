@@ -25,6 +25,10 @@ const collectSound = new Audio(
     "https://actions.google.com/sounds/v1/cartoon/pop.ogg"
 );
 collectSound.volume = 0.4;
+const deliverySound = new Audio(
+    "https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"
+);
+deliverySound.volume = 0.5;
 const soundButton = document.getElementById("sound-btn");
 let soundEnabled = true;
 
@@ -344,11 +348,13 @@ function checkWin() {
         playerY - serverY
     );
 
-    if (distance < 40 && collectedPackets === 3) {
-        endGame("MISSION COMPLETE!");
-    }
-}
+   if (distance < 40 && collectedPackets === 3) {
+    deliverySound.currentTime = 0;
+    deliverySound.play();
 
+    endGame("MISSION COMPLETE!");
+}
+}
 function endGame(message) {
     clearInterval(timerInterval);
     gameStarted = false;
