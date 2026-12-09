@@ -33,6 +33,8 @@ const resumeButton = document.getElementById("resume-btn");
 const gameOverScreen = document.getElementById("game-over-screen");
 const restartButton = document.getElementById("restart-btn");
 const nextLevelButton = document.getElementById("next-level-btn");
+const backToMenuButton = document.getElementById("back-to-menu-btn");
+const playAgainButton = document.getElementById("play-again-btn");
 const gameOverMessage = document.getElementById("game-over-message");
 const finalScoreDisplay = document.getElementById("final-score");
 const celebrationMessage = document.getElementById("celebration-message");
@@ -229,6 +231,18 @@ nextLevelButton.addEventListener("click", () => {
         currentLevel++;
         startGame();
     }
+});
+
+backToMenuButton.addEventListener("click", () => {
+    gameOverScreen.style.display = "none";
+    menuScreen.style.display = "flex";
+    canvas.style.display = "none";
+    hud.style.display = "none";
+});
+
+playAgainButton.addEventListener("click", () => {
+    currentLevel = 1;
+    startGame();
 });
 
 
@@ -720,6 +734,20 @@ finalPacketsDisplay.textContent = collectedPackets;
     message === "MISSION COMPLETE!" && currentLevel < 5
         ? "block"
         : "none";
+        backToMenuButton.style.display =
+    message === "MISSION COMPLETE!" && currentLevel === 5
+        ? "block"
+        : "none";
+
+playAgainButton.style.display =
+    message === "MISSION COMPLETE!" && currentLevel === 5
+        ? "block"
+        : "none";
+
+document.getElementById("restart-btn").style.display =
+    message === "MISSION COMPLETE!" && currentLevel === 5
+        ? "none"
+        : "block";
         gameOverScreen.style.display = "flex";
         canvas.style.display = "none";
         hud.style.display = "none";
