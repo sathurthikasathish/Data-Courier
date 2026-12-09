@@ -10,6 +10,7 @@ const scoreDisplay = document.getElementById("score");
 const energyDisplay = document.getElementById("energy");
 const energyFill = document.getElementById("energy-fill");
 const packetDisplay = document.getElementById("packets");
+const packetFill = document.getElementById("packet-fill");
 
 const TILE = 50;
 
@@ -221,6 +222,7 @@ function updateHUD() {
     energyFill.style.background = "#00eaff";
 }
     packetDisplay.textContent = collectedPackets;
+    packetFill.style.width = (collectedPackets / 3) * 100 + "%";
 }
 
 function drawBackground() {
