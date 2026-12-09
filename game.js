@@ -21,6 +21,10 @@ const restartButton = document.getElementById("restart-btn");
 const gameOverMessage = document.getElementById("game-over-message");
 const timerDisplay = document.getElementById("timer");
 const highScoreDisplay = document.getElementById("high-score");
+const collectSound = new Audio(
+    "https://actions.google.com/sounds/v1/cartoon/pop.ogg"
+);
+collectSound.volume = 0.4;
 let highScore = Number(localStorage.getItem("dataCourierHighScore")) || 0;
 highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
 let missionStartTime = 0;
@@ -133,7 +137,7 @@ function updateHUD() {
         localStorage.setItem("dataCourierHighScore", highScore);
 }
     highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
-    
+
     energyDisplay.textContent = Math.ceil(energy);
     packetDisplay.textContent = collectedPackets;
 }
@@ -292,6 +296,10 @@ function collectPackets() {
         if (distance < 28) {
             packet.collected = true;
             collectedPackets++;
+
+            collectSound.currentTime = 0;
+            collectSound.play();
+            
             score += 100;
             updateHUD();
         }
