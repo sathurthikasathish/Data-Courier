@@ -466,8 +466,16 @@ function drawWalls() {
 function moveObstacles() {
     if (currentLevel < 3) return;
 
+    let levelSpeed = 1;
+
+    if (currentLevel === 4) {
+        levelSpeed = 1.5;
+    } else if (currentLevel === 5) {
+        levelSpeed = 2;
+    }
+
     movingObstacles.forEach(obstacle => {
-        obstacle.y += obstacle.speed * obstacle.direction;
+        obstacle.y += obstacle.speed * levelSpeed * obstacle.direction;
 
         if (obstacle.y <= 50 || obstacle.y + obstacle.height >= canvas.height - 50) {
             obstacle.direction *= -1;
