@@ -458,7 +458,7 @@ function movePlayer() {
 
     if (hitX || hitY) {
         if (!wasColliding) {
-            flashUntil = Date.now() + 180;
+            flashUntil = Date.now() + 500;
         }
         wasColliding = true;
     } else {
