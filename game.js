@@ -20,6 +20,9 @@ const gameOverScreen = document.getElementById("game-over-screen");
 const restartButton = document.getElementById("restart-btn");
 const gameOverMessage = document.getElementById("game-over-message");
 const timerDisplay = document.getElementById("timer");
+const highScoreDisplay = document.getElementById("high-score");
+let highScore = Number(localStorage.getItem("dataCourierHighScore")) || 0;
+highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
 let missionStartTime = 0;
 let timerInterval = null;
 let animationId;
@@ -124,6 +127,13 @@ function startGame() {
 
 function updateHUD() {
     scoreDisplay.textContent = score;
+
+    if (score > highScore) {
+         highScore = score;
+        localStorage.setItem("dataCourierHighScore", highScore);
+}
+    highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
+    
     energyDisplay.textContent = Math.ceil(energy);
     packetDisplay.textContent = collectedPackets;
 }

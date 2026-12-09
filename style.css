@@ -182,3 +182,8 @@ footer {
     font-weight: bold;
     text-shadow: 0 0 10px #00eaff;
 }
+#high-score {
+    color: #ffe66d;
+    font-weight: bold;
+    text-shadow: 0 0 10px #ffe66d;
+}
