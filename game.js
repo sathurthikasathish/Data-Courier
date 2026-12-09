@@ -35,6 +35,7 @@ const restartButton = document.getElementById("restart-btn");
 const nextLevelButton = document.getElementById("next-level-btn");
 const gameOverMessage = document.getElementById("game-over-message");
 const finalScoreDisplay = document.getElementById("final-score");
+const celebrationMessage = document.getElementById("celebration-message");
 const finalPacketsDisplay = document.getElementById("final-packets");
 const timerDisplay = document.getElementById("timer");
 const highScoreDisplay = document.getElementById("high-score");
@@ -548,6 +549,8 @@ finalPacketsDisplay.textContent = collectedPackets;
 
     setTimeout(() => {
         gameOverMessage.textContent = message;
+        celebrationMessage.style.display =
+    message === "MISSION COMPLETE!" ? "block" : "none";
        nextLevelButton.style.display =
     message === "MISSION COMPLETE!" && currentLevel < 5
         ? "block"
