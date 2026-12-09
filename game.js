@@ -109,6 +109,25 @@ const server = {
     { x: 100, y: 350, width: 100, height: 50 }
 ];
 
+let movingObstacles = [
+    {
+        x: 250,
+        y: 200,
+        width: 35,
+        height: 35,
+        speed: 2,
+        direction: 1
+    },
+    {
+        x: 550,
+        y: 350,
+        width: 35,
+        height: 35,
+        speed: 2.5,
+        direction: -1
+    }
+];
+
 const levelWallLayouts = [
     // LEVEL 1 - Easy
     [
@@ -317,6 +336,25 @@ function beginMission() {
     player.x = 75;
     player.y = 75;
 
+    movingObstacles = [
+    {
+        x: 250,
+        y: 200,
+        width: 35,
+        height: 35,
+        speed: 2,
+        direction: 1
+    },
+    {
+        x: 550,
+        y: 350,
+        width: 35,
+        height: 35,
+        speed: 2.5,
+        direction: -1
+    }
+];
+
     score = 0;
     energy = 100;
     collectedPackets = 0;
@@ -425,6 +463,36 @@ function drawWalls() {
     });
 }
 
+function moveObstacles() {
+    if (currentLevel < 3) return;
+
+    movingObstacles.forEach(obstacle => {
+        obstacle.y += obstacle.speed * obstacle.direction;
+
+        if (obstacle.y <= 50 || obstacle.y + obstacle.height >= canvas.height - 50) {
+            obstacle.direction *= -1;
+        }
+    });
+}
+
+function drawMovingObstacles() {
+    if (currentLevel < 3) return;
+
+    movingObstacles.forEach(obstacle => {
+        ctx.fillStyle = "#ff3864";
+        ctx.shadowColor = "#ff3864";
+        ctx.shadowBlur = 18;
+
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+
+        ctx.shadowBlur = 0;
+    });
+}
 function drawPlayer() {
     ctx.save();
 
@@ -506,12 +574,22 @@ function checkCollision(x, y) {
         return true;
     }
 
-    return walls.some(wall => (
+    const wallCollision = walls.some(wall => (
         x < wall.x + wall.width &&
         x + player.size > wall.x &&
         y < wall.y + wall.height &&
         y + player.size > wall.y
     ));
+
+    const obstacleCollision = currentLevel >= 3 &&
+        movingObstacles.some(obstacle => (
+            x < obstacle.x + obstacle.width &&
+            x + player.size > obstacle.x &&
+            y < obstacle.y + obstacle.height &&
+            y + player.size > obstacle.y
+        ));
+
+    return wallCollision || obstacleCollision;
 }
 
 function movePlayer() {
@@ -648,6 +726,8 @@ if (!gameStarted || isPaused) return;
     drawBackground();
     drawNetwork();
     drawWalls();
+    moveObstacles();
+    drawMovingObstacles();
     drawServer();
     drawPackets();
     drawParticles();
