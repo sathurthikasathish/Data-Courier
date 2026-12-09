@@ -312,10 +312,26 @@ function updateHUD() {
 }
 
 function drawBackground() {
-    ctx.fillStyle = "#071321";
+    const backgroundColors = [
+    "#071321",
+    "#16102b",
+    "#10251f",
+    "#29151a",
+    "#20142f"
+];
+
+ctx.fillStyle = backgroundColors[currentLevel - 1] || "#071321";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.strokeStyle = "rgba(0, 234, 255, 0.12)";
+    const gridColors = [
+    "rgba(0, 234, 255, 0.12)",
+    "rgba(180, 100, 255, 0.16)",
+    "rgba(0, 255, 150, 0.14)",
+    "rgba(255, 100, 100, 0.15)",
+    "rgba(255, 200, 50, 0.15)"
+];
+
+ctx.strokeStyle = gridColors[currentLevel - 1] || gridColors[0];
     ctx.lineWidth = 1;
 
     for (let x = 0; x <= canvas.width; x += TILE) {
