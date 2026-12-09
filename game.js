@@ -45,6 +45,7 @@ let highScore = Number(localStorage.getItem("dataCourierHighScore")) || 0;
 highScoreDisplay.textContent = `HIGH SCORE: ${highScore}`;
 let missionStartTime = 0;
 let timerInterval = null;
+let particles = [];
 let animationId;
 let score = 0;
 let energy = 100;
@@ -113,6 +114,38 @@ function updateTimer() {
 
     timerDisplay.textContent =
         `TIME: ${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+function createParticles(x, y) {
+    for (let i = 0; i < 12; i++) {
+        particles.push({
+            x: x,
+            y: y,
+            size: Math.random() * 4 + 2,
+            speedX: (Math.random() - 0.5) * 5,
+            speedY: (Math.random() - 0.5) * 5,
+            life: 30
+        });
+    }
+}
+function drawParticles() {
+    particles.forEach((particle, index) => {
+        ctx.fillStyle = "#00eaff";
+        ctx.globalAlpha = particle.life / 30;
+
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        particle.x += particle.speedX;
+        particle.y += particle.speedY;
+        particle.life--;
+
+        if (particle.life <= 0) {
+            particles.splice(index, 1);
+        }
+    });
+
+    ctx.globalAlpha = 1;
 }
 function startGame() {
     gameStarted = true;
@@ -311,6 +344,7 @@ function collectPackets() {
 
         if (distance < 28) {
             packet.collected = true;
+            createParticles(packet.x, packet.y);
             collectedPackets++;
 
             collectSound.currentTime = 0;
@@ -378,6 +412,7 @@ if (!gameStarted || isPaused) return;
     drawWalls();
     drawServer();
     drawPackets();
+    drawParticles();
 
     movePlayer();
     drawPlayer();
