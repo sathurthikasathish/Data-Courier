@@ -36,6 +36,7 @@ soundButton.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
 
     collectSound.muted = !soundEnabled;
+    deliverySound.muted = !soundEnabled;
 
     soundButton.textContent = soundEnabled
         ? "SOUND: ON"
