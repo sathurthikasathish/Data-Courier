@@ -19,6 +19,9 @@ const resumeButton = document.getElementById("resume-btn");
 const gameOverScreen = document.getElementById("game-over-screen");
 const restartButton = document.getElementById("restart-btn");
 const gameOverMessage = document.getElementById("game-over-message");
+const timerDisplay = document.getElementById("timer");
+let missionStartTime = 0;
+let timerInterval = null;
 let animationId;
 let score = 0;
 let energy = 100;
@@ -79,11 +82,25 @@ resumeButton.addEventListener("click", () => {
 });
 restartButton.addEventListener("click", startGame);
 
+function updateTimer() {
+    const elapsed = Math.floor((Date.now() - missionStartTime) / 1000);
+
+    const minutes = Math.floor(elapsed / 60);
+    const seconds = elapsed % 60;
+
+    timerDisplay.textContent =
+        `TIME: ${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
 function startGame() {
     gameStarted = true;
+    missionStartTime = Date.now();
+    clearInterval(timerInterval);
+    updateTimer();
+    timerInterval = setInterval(updateTimer, 1000);
+    
     isPaused = false;
-pauseScreen.style.display = "none";
-gameOverScreen.style.display = "none";
+    pauseScreen.style.display = "none";
+    gameOverScreen.style.display = "none";
 
     menuScreen.style.display = "none";
     canvas.style.display = "block";
@@ -303,6 +320,7 @@ function checkWin() {
 }
 
 function endGame(message) {
+    clearInterval(timerInterval);
     gameStarted = false;
     cancelAnimationFrame(animationId);
 

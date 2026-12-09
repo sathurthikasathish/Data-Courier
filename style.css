@@ -176,3 +176,9 @@ footer {
 #game-over-screen p {
     color: #a7c1d8;
 }
+#timer {
+    color: #00eaff;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 0 10px #00eaff;
+}
